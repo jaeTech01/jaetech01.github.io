@@ -381,6 +381,20 @@ footer.site .wrap { display: block; }
 :root[data-theme="dark"] footer.site { background: var(--soft); color: var(--ink); }
 :root[data-theme="dark"] .foot-grid a { color: var(--ink); }
 :root[data-theme="dark"] .foot-base { border-top-color: var(--line); }
+
+/* Song of the week */
+.song-card { display: grid; grid-template-columns: 1.6fr 1fr; gap: 32px; align-items: start; }
+.song-card > * { min-width: 0; }
+.video { position: relative; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--line); border-bottom: 4px solid var(--red); }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.song-meta h2 { color: var(--navy); }
+.song-meta .artist { font-size: 1.2rem; font-weight: 600; color: var(--muted); }
+.song-note { border-left: 3px solid var(--red); padding: 4px 0 4px 18px; font-size: 1.1rem; }
+.past { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.past li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.past .wk { color: var(--muted); font-variant-numeric: tabular-nums; }
+nav a[data-nav="song"] { color: var(--red); }
+@media (max-width: 760px) { .song-card { grid-template-columns: 1fr; } }
 /* Mobile action bar */
 .actionbar { display: none; }
 @media (max-width: 760px) {
@@ -435,6 +449,7 @@ footer.site .wrap { display: block; }
       <a href="#reviews" data-nav="reviews">Reviews</a>
       <a href="#faq" data-nav="faq">FAQ</a>
       <a href="#contact" data-nav="contact">Contact</a>
+      <a href="#song" data-nav="song">♪ Song of the Week</a>
     </nav>
   </div>
 </header>
@@ -1104,6 +1119,33 @@ footer.site .wrap { display: block; }
     </div>
   </section>
 </div>
+
+<!-- SONG OF THE WEEK -->
+<div data-view="song" hidden>
+  <div class="wrap page-head">
+    <div class="eyebrow">Just for fun</div>
+    <h1>Song of the Week</h1>
+    <p>A little something to listen to while your computer updates. A new pick every week.</p>
+  </div>
+  <section>
+    <div class="wrap song-card">
+      <div class="video" id="songVideo"></div>
+      <div class="song-meta stack">
+        <div class="label" id="songWeek"></div>
+        <h2 id="songTitle"></h2>
+        <div class="artist" id="songArtist"></div>
+        <p class="song-note" id="songNote" hidden></p>
+        <p><a id="songLink" href="#" target="_blank" rel="noopener" hidden>Watch on YouTube &rarr;</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="band" id="pastSongs" hidden>
+    <div class="wrap">
+      <div class="section-head"><h2>Previous picks</h2></div>
+      <ul class="past" id="pastList"></ul>
+    </div>
+  </section>
+</div>
 </main>
 
 <footer class="site">
@@ -1124,6 +1166,7 @@ footer.site .wrap { display: block; }
           <li><a href="#reviews">Reviews</a></li>
           <li><a href="#faq">FAQ</a></li>
           <li><a href="#scams">Scam safety</a></li>
+          <li><a href="#song">Song of the Week</a></li>
         </ul>
       </div>
       <div>
@@ -1170,6 +1213,19 @@ var FORM_ACCESS_KEY = "cea853a7-a6d3-4846-856e-d33a5f9a258d";
 var REVIEW_LINK = "https://g.page/r/YOUR-LINK/review";
 /* Add reviews here as customers leave them: { name: "Mary T.", town: "Farmville", stars: 5, text: "..." } */
 var REVIEWS = [{"name": "Della F.", "town": "Cumberland", "stars": 5, "text": "I want to thank you very much for fixing my computer. I was afraid it was locked up for good and would never work again. It was a pleasure meeting you. You were very kind, friendly and answered all my questions. Your knowledge and concern you showed me was very much appreciated. I will highly recommend you to all my family and friends. Thank you again for responding so quickly to my call for assistance."}, {"name": "Madison L.", "town": "Farmville", "stars": 5, "text": "Jacob came out on a Saturday to help with what I thought would be a 5-minute job but turned out to be a bit more complicated (my fault, not his!). He got our hardwired internet up and running super quickly in our new home after going back to his house to acquire extra tools and parts he didn't know he would need because I had given him bad info about what I thought needed to be done. He was very friendly and efficient. Would recommend him to anyone needing assistance with internet-related wiring!"}, {"name": "Gloria G.", "town": "Farmville", "stars": 5, "text": "Customer service is amazing. Prompt responses to any questions I had. Just an overall wonderful experience working with this company."}];
+/* SONG OF THE WEEK: each week, paste a YouTube link into "url" and update the rest.
+   Any YouTube link works: youtube.com/watch?v=..., youtu.be/..., or a Shorts link.
+   Want to keep last week's pick? Move it into PAST_SONGS (newest first) before replacing it. */
+var SONG_OF_THE_WEEK = {
+  url: "https://www.youtube.com/watch?v=z7USAxSADw0",
+  title: "Meet Me at the Creek",
+  artist: "Trey Anastasio Band feat. Billy Strings",
+  week: "Week of November 30, 2026",
+  note: "Live in Fairfax, Virginia, November 17, 2022"
+};
+var PAST_SONGS = [
+  // { url: "https://youtu.be/XXXXXXXXXXX", title: "Song title", artist: "Artist", week: "Week of November 30, 2026" }
+];
 /* -------------------- */
 
 document.querySelectorAll('[data-email]').forEach(function (el) { el.textContent = BUSINESS_EMAIL; });
@@ -1246,9 +1302,9 @@ document.querySelectorAll('[data-email]').forEach(function (el) { el.textContent
   });
 })();
 
-var views = ['home', 'services', 'rates', 'about', 'reviews', 'faq', 'contact'];
+var views = ['home', 'services', 'rates', 'about', 'reviews', 'faq', 'contact', 'song'];
 var KIND_LINKS = { consult: 'k-consult', 'tech-talk': 'k-talk', gift: 'k-gift', visit: 'k-visit' };
-var TITLES = { home: 'JAE Technical Services | In-home tech help in Farmville & Southside Virginia', services: 'Services', rates: 'Rates', about: 'About Jacob Epps', reviews: 'Reviews', faq: 'FAQ & Scam Safety', contact: 'Contact' };
+var TITLES = { home: 'JAE Technical Services | In-home tech help in Farmville & Southside Virginia', services: 'Services', rates: 'Rates', about: 'About Jacob Epps', reviews: 'Reviews', faq: 'FAQ & Scam Safety', contact: 'Contact', song: 'Song of the Week' };
 var SUB_IN_VIEW = { mission: 'about', scams: 'faq' };
 var firstRoute = true;
 function route() {
@@ -1489,6 +1545,51 @@ document.getElementById('year').textContent = new Date().getFullYear();
     });
     none.hidden = shown > 0;
   });
+})();
+
+
+/* Song of the week */
+(function () {
+  function ytId(u) {
+    if (!u) return '';
+    var m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(u.trim()) ? u.trim() : '');
+  }
+  var S = SONG_OF_THE_WEEK, id = ytId(S.url);
+  var box = document.getElementById('songVideo');
+  if (id) {
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0';
+    f.title = (S.title || 'Song of the Week') + (S.artist ? ' by ' + S.artist : '');
+    f.loading = 'lazy';
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.allowFullscreen = true;
+    box.appendChild(f);
+    var link = document.getElementById('songLink');
+    link.href = 'https://www.youtube.com/watch?v=' + id; link.hidden = false;
+    document.getElementById('songTitle').textContent = S.title || 'This week\'s pick';
+  } else {
+    box.style.display = 'grid'; box.style.placeItems = 'center'; box.style.color = '#fff'; box.style.padding = '20px'; box.style.textAlign = 'center';
+    box.textContent = 'This week\'s song is on its way. Check back soon!';
+    document.getElementById('songTitle').textContent = 'Coming soon';
+  }
+  document.getElementById('songArtist').textContent = S.artist || '';
+  document.getElementById('songWeek').textContent = S.week || 'This week';
+  if (S.note) { var n = document.getElementById('songNote'); n.textContent = S.note; n.hidden = false; }
+  if (PAST_SONGS.length) {
+    var list = document.getElementById('pastList');
+    PAST_SONGS.forEach(function (p) {
+      var li = document.createElement('li'), a = document.createElement('a'), w = document.createElement('span');
+      var pid = ytId(p.url);
+      a.textContent = (p.title || 'Untitled') + (p.artist ? ' · ' + p.artist : '');
+      a.href = pid ? 'https://www.youtube.com/watch?v=' + pid : '#song';
+      a.target = '_blank'; a.rel = 'noopener';
+      w.className = 'wk'; w.textContent = p.week || '';
+      li.appendChild(a); li.appendChild(w); list.appendChild(li);
+    });
+    document.getElementById('pastSongs').hidden = false;
+  }
 })();
 
 /* Print the fridge card */
