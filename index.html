@@ -1206,7 +1206,7 @@ nav a[data-nav="song"] { color: var(--red); }
     <p>A little something to listen to while your computer updates. A new pick every week.</p>
     <figure class="from-pit" id="songAboutWrap" hidden>
       <blockquote id="songAbout"></blockquote>
-      <figcaption>Jacob, from the front of the pit</figcaption>
+      <figcaption id="songSignoff">Jacob</figcaption>
     </figure>
   </div>
   <section class="stage">
@@ -1317,17 +1317,17 @@ var REVIEWS = [{"name": "Della F.", "town": "Cumberland", "stars": 5, "text": "I
    Any YouTube link works: youtube.com/watch?v=..., youtu.be/..., or a Shorts link.
    Want to keep last week's pick? Move it into PAST_SONGS (newest first) before replacing it. */
 var SONG_OF_THE_WEEK = {
-  url: "https://www.youtube.com/watch?v=z7USAxSADw0",
-  title: "Meet Me at the Creek",
-  artist: "Trey Anastasio Band feat. Billy Strings",
-  week: "Week of November 30, 2026",
-  note: "Live in Fairfax, Virginia, November 17, 2022",
-  about: "Trey brings Billy Strings on stage in Fairfax to cover Billy's \"Meet Me at the Creek\". Billy was in Richmond the night before, and I was in attendance from the front of the pit. These two guitarists are a big part of my music library. Enjoy the jam!"
-                        // about: a little info about the performance (who, what, when, where).
-                        // It shows at the top of the page, right under "A little something to listen to..."
+  url: "https://www.youtube.com/watch?v=0ARi6NA9Msg",
+  title: "Hot Tea",
+  artist: "Goose",
+  week: "Week of December 7, 2026",
+  note: "Live at Red Rocks Amphitheatre, Morrison, Colorado, August 28, 2026",
+  about: "Goose is the next generation of jam band, undoubtedly talented and fun to listen to. Enjoy the jam!",
+                        // about: a little info about the performance. It shows at the top of the page.
+  signoff: "Jacob"      // the name line under "about", e.g. "Jacob, from the front of the pit"
 };
 var PAST_SONGS = [
-  // Paste last week's whole { ... } block here (newest first), with a comma after it.
+  { url: "https://www.youtube.com/watch?v=z7USAxSADw0", title: "Meet Me at the Creek", artist: "Trey Anastasio Band feat. Billy Strings", week: "Week of November 30, 2026" }
 ];
 /* -------------------- */
 
@@ -1681,6 +1681,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   document.getElementById('songWeek').textContent = S.week || 'This week';
   if (S.note) { document.getElementById('songNoteText').textContent = S.note; document.getElementById('songNote').hidden = false; }
   if (id) { document.getElementById('npSong').textContent = (S.title || 'This week\'s pick') + (S.artist ? ' \u2014 ' + S.artist : ''); document.getElementById('npStrip').hidden = false; }
+  if (S.signoff) document.getElementById('songSignoff').textContent = S.signoff;
   if (S.about) { document.getElementById('songAbout').textContent = S.about; document.getElementById('songAboutWrap').hidden = false; }
   if (PAST_SONGS.length) {
     var list = document.getElementById('pastList');
