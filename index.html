@@ -467,6 +467,22 @@ nav a[data-nav="song"] { color: var(--red); }
 .np-song { font-weight: 700; flex: 1 1 14rem; min-width: 0; }
 .np-go { font-weight: 700; color: #fff; white-space: nowrap; }
 @media (max-width: 760px) { .vinyl { width: 52px; height: 52px; } .ticket { transform: none; } .beam { opacity: .35; } }
+
+/* Review carousel: newest first, scroll sideways */
+.rv-wrap { display: grid; gap: 14px; min-width: 0; }
+.rv-carousel { display: grid; grid-auto-flow: column; grid-auto-columns: min(23rem, 86%); gap: 20px; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: 2px; padding: 4px 2px 14px; scrollbar-width: thin; scrollbar-color: var(--red) transparent; }
+.rv-carousel:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+.rv-carousel { align-items: start; }
+.rv-carousel > * { scroll-snap-align: start; }
+.rv-carousel .review { margin: 0; align-content: start; }
+.rv-carousel .review blockquote { margin: 0; }
+.rv-new { justify-self: start; background: var(--red); color: var(--red-ink); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; }
+.rv-controls { display: flex; align-items: center; gap: 14px; }
+.rv-btn { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--navy); background: var(--surface); color: var(--navy); font: 700 1.25rem var(--font); cursor: pointer; transition: background .15s, color .15s, opacity .15s; }
+.rv-btn:hover:not(:disabled) { background: var(--navy); color: var(--navy-ink); }
+.rv-btn:disabled { opacity: .35; cursor: default; }
+.rv-count { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; min-width: 9rem; text-align: center; }
 /* Mobile action bar */
 .actionbar { display: none; }
 @media (max-width: 760px) {
@@ -645,13 +661,15 @@ nav a[data-nav="song"] { color: var(--red); }
         <div class="eyebrow">Reviews</div>
         <h2>What neighbors are saying</h2>
       </div>
-      <div class="review-row">
-        <figure class="quote-feature" id="featureQuote"></figure>
-        <div class="stack">
-          <div class="mini-reviews" id="miniReviews"></div>
-          <p><a href="#reviews"><strong>Read all reviews &rarr;</strong></a></p>
+      <div class="rv-wrap">
+        <div class="rv-carousel" id="homeReviews" tabindex="0" aria-label="Customer reviews, newest first. Scroll sideways for more."></div>
+        <div class="rv-controls">
+          <button class="rv-btn" type="button" data-dir="-1" data-carousel="homeReviews" aria-label="Previous reviews">&larr;</button>
+          <span class="rv-count" data-count-for="homeReviews"></span>
+          <button class="rv-btn" type="button" data-dir="1" data-carousel="homeReviews" aria-label="More reviews">&rarr;</button>
         </div>
       </div>
+      <p class="more-link"><a href="#reviews">Read all reviews or leave your own &rarr;</a></p>
     </div>
   </section>
 
@@ -938,7 +956,14 @@ nav a[data-nav="song"] { color: var(--red); }
   <section>
     <div class="wrap stack" style="gap:32px">
       <div class="review-summary" id="reviewSummary" hidden></div>
-      <div class="reviews" id="reviewList"></div>
+      <div class="rv-wrap">
+        <div class="rv-carousel" id="reviewList" tabindex="0" aria-label="Customer reviews, newest first. Scroll sideways for more."></div>
+        <div class="rv-controls">
+          <button class="rv-btn" type="button" data-dir="-1" data-carousel="reviewList" aria-label="Previous reviews">&larr;</button>
+          <span class="rv-count" data-count-for="reviewList"></span>
+          <button class="rv-btn" type="button" data-dir="1" data-carousel="reviewList" aria-label="More reviews">&rarr;</button>
+        </div>
+      </div>
       <div class="review-box">
         <div class="stack" style="gap:8px">
           <div class="label">Had a visit?</div>
@@ -1311,8 +1336,9 @@ var BUSINESS_EMAIL = "jacob@jaetechservices.com";
 var FORM_ACCESS_KEY = "cea853a7-a6d3-4846-856e-d33a5f9a258d";
 /* Your Google Business Profile "Ask for reviews" link */
 var REVIEW_LINK = "https://g.page/r/YOUR-LINK/review";
-/* Add reviews here as customers leave them: { name: "Mary T.", town: "Farmville", stars: 5, text: "..." } */
-var REVIEWS = [{"name": "Della F.", "town": "Cumberland", "stars": 5, "text": "I want to thank you very much for fixing my computer. I was afraid it was locked up for good and would never work again. It was a pleasure meeting you. You were very kind, friendly and answered all my questions. Your knowledge and concern you showed me was very much appreciated. I will highly recommend you to all my family and friends. Thank you again for responding so quickly to my call for assistance."}, {"name": "Madison L.", "town": "Farmville", "stars": 5, "text": "Jacob came out on a Saturday to help with what I thought would be a 5-minute job but turned out to be a bit more complicated (my fault, not his!). He got our hardwired internet up and running super quickly in our new home after going back to his house to acquire extra tools and parts he didn't know he would need because I had given him bad info about what I thought needed to be done. He was very friendly and efficient. Would recommend him to anyone needing assistance with internet-related wiring!"}, {"name": "Gloria G.", "town": "Farmville", "stars": 5, "text": "Customer service is amazing. Prompt responses to any questions I had. Just an overall wonderful experience working with this company."}];
+/* Add reviews here as customers leave them, adding each NEW one at the END: { name: "Mary T.", town: "Farmville", stars: 5, text: "..." }
+   The site shows them newest first automatically. */
+var REVIEWS = [{"name": "Della F.", "town": "Cumberland", "stars": 5, "text": "I want to thank you very much for fixing my computer. I was afraid it was locked up for good and would never work again. It was a pleasure meeting you. You were very kind, friendly and answered all my questions. Your knowledge and concern you showed me was very much appreciated. I will highly recommend you to all my family and friends. Thank you again for responding so quickly to my call for assistance."}, {"name": "Madison L.", "town": "Farmville", "stars": 5, "text": "Jacob came out on a Saturday to help with what I thought would be a 5-minute job but turned out to be a bit more complicated (my fault, not his!). He got our hardwired internet up and running super quickly in our new home after going back to his house to acquire extra tools and parts he didn't know he would need because I had given him bad info about what I thought needed to be done. He was very friendly and efficient. Would recommend him to anyone needing assistance with internet-related wiring!"}, {"name": "Gloria G.", "town": "Farmville", "stars": 5, "text": "Customer service is amazing. Prompt responses to any questions I had. Just an overall wonderful experience working with this company."}, {"name": "Johnny S.", "town": "Farmville", "stars": 5, "text": "I had an amazing experience with the services provided by Jacob. He fixed the charging port on my laptop and went above and beyond with making sure everything was fixed and running smoothly. I highly recommend Jacob with any of your technical needs."}];
 /* SONG OF THE WEEK: each week, paste a YouTube link into "url" and update the rest.
    Any YouTube link works: youtube.com/watch?v=..., youtu.be/..., or a Shorts link.
    Want to keep last week's pick? Move it into PAST_SONGS (newest first) before replacing it. */
@@ -1383,8 +1409,10 @@ document.querySelectorAll('[data-email]').forEach(function (el) { el.textContent
   });
 })();
 
-(function renderReviews() {
-  var list = document.getElementById('reviewList');
+/* Reviews show newest first. Keep adding new ones to the END of the REVIEWS list. */
+function buildReviewCarousel(id) {
+  var list = document.getElementById(id);
+  if (!list) return;
   if (!REVIEWS.length) {
     var e = document.createElement('div');
     e.className = 'empty';
@@ -1392,18 +1420,49 @@ document.querySelectorAll('[data-email]').forEach(function (el) { el.textContent
     list.appendChild(e);
     return;
   }
-  REVIEWS.forEach(function (r) {
+  REVIEWS.slice().reverse().forEach(function (r, i) {
     var card = document.createElement('figure');
-    card.className = 'review'; card.style.margin = '0';
+    card.className = 'review';
+    if (i === 0) { var b = document.createElement('span'); b.className = 'rv-new'; b.textContent = 'Newest'; card.appendChild(b); }
     var s = document.createElement('div'); s.className = 'stars';
     var n = Math.max(0, Math.min(5, r.stars || 5));
     s.textContent = '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
     s.setAttribute('aria-label', n + ' out of 5 stars');
-    var q = document.createElement('blockquote'); q.style.margin = '0'; q.textContent = '"' + r.text + '"';
+    var q = document.createElement('blockquote'); q.textContent = '"' + r.text + '"';
     var w = document.createElement('figcaption'); w.className = 'who'; w.textContent = r.name + (r.town ? ', ' + r.town : '');
     card.appendChild(s); card.appendChild(q); card.appendChild(w); list.appendChild(card);
   });
-})();
+  var prev = document.querySelector('.rv-btn[data-carousel="' + id + '"][data-dir="-1"]');
+  var next = document.querySelector('.rv-btn[data-carousel="' + id + '"][data-dir="1"]');
+  var count = document.querySelector('[data-count-for="' + id + '"]');
+  var cards = list.children;
+  function step() { return cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : list.clientWidth; }
+  function update() {
+    var max = list.scrollWidth - list.clientWidth;
+    prev.disabled = list.scrollLeft <= 4;
+    next.disabled = list.scrollLeft >= max - 4;
+    var first = Math.round(list.scrollLeft / step()) + 1;
+    var shown = Math.max(1, Math.floor((list.clientWidth + 20) / step()));
+    var last = Math.min(cards.length, first + shown - 1);
+    count.textContent = (first === last ? first : first + '–' + last) + ' of ' + cards.length + ' reviews';
+    prev.parentNode.hidden = max <= 4 && cards.length <= shown;
+  }
+  [prev, next].forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      list.scrollBy({ left: +btn.getAttribute('data-dir') * step(), behavior: 'smooth' });
+    });
+  });
+  list.addEventListener('scroll', function () { requestAnimationFrame(update); }, { passive: true });
+  list.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
+  });
+  window.addEventListener('resize', update);
+  window.addEventListener('hashchange', function () { setTimeout(update, 50); });
+  update();
+}
+buildReviewCarousel('homeReviews');
+buildReviewCarousel('reviewList');
 
 var views = ['home', 'services', 'rates', 'about', 'reviews', 'faq', 'contact', 'song'];
 var KIND_LINKS = { consult: 'k-consult', 'tech-talk': 'k-talk', gift: 'k-gift', visit: 'k-visit' };
@@ -1612,21 +1671,6 @@ document.getElementById('year').textContent = new Date().getFullYear();
 (function () {
   if (!REVIEWS.length) return;
   function starText(n) { return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
-  var f = document.getElementById('featureQuote'), first = REVIEWS[0];
-  var bq = document.createElement('blockquote'); bq.textContent = '"' + first.text + '"';
-  var cap = document.createElement('figcaption');
-  cap.textContent = first.name + (first.town ? ', ' + first.town : '');
-  var st = document.createElement('div'); st.className = 'stars'; st.textContent = starText(first.stars || 5); st.setAttribute('aria-label', (first.stars || 5) + ' out of 5 stars');
-  f.appendChild(st); f.appendChild(bq); f.appendChild(cap);
-  var mini = document.getElementById('miniReviews');
-  REVIEWS.slice(1, 3).forEach(function (r) {
-    var c = document.createElement('figure'); c.className = 'review'; c.style.margin = '0';
-    var s = document.createElement('div'); s.className = 'stars'; s.textContent = starText(r.stars || 5); s.setAttribute('aria-label', (r.stars || 5) + ' out of 5 stars');
-    var q = document.createElement('blockquote'); q.style.margin = '0';
-    q.textContent = '"' + (r.text.length > 170 ? r.text.slice(0, r.text.lastIndexOf(' ', 165)) + '…' : r.text) + '"';
-    var w = document.createElement('figcaption'); w.className = 'who'; w.textContent = r.name + (r.town ? ', ' + r.town : '');
-    c.appendChild(s); c.appendChild(q); c.appendChild(w); mini.appendChild(c);
-  });
   var avg = REVIEWS.reduce(function (a, r) { return a + (r.stars || 5); }, 0) / REVIEWS.length;
   var sum = document.getElementById('reviewSummary');
   sum.innerHTML = '<span class="big"></span><span class="stars" aria-hidden="true"></span><span></span>';
